@@ -1,0 +1,119 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/pivotal-cf/om/vmlifecycle/vmmanagers/deployment-bundle.schema.json",
+  "title": "Deployment Bundle",
+  "description": "JSON schema for deployment bundle containing services and their dependencies",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "description": "A service definition with its version and dependencies",
+    "required": [
+      "name",
+      "version",
+      "dependencies"
+    ],
+    "properties": {
+      "name": {
+        "type": "string",
+        "description": "Service name (typically kebab-case)",
+        "minLength": 1,
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+        "examples": [
+          "api-gateway",
+          "auth-service",
+          "user-service",
+          "database-connector"
+        ]
+      },
+      "version": {
+        "type": "string",
+        "description": "Semantic version of the service (major.minor.patch)",
+        "pattern": "^\\d+\\.\\d+\\.\\d+$",
+        "examples": [
+          "2.3.5",
+          "1.2.8",
+          "3.4.2",
+          "2.0.1"
+        ]
+      },
+      "dependencies": {
+        "type": "array",
+        "description": "Array of service dependencies with version constraints",
+        "items": {
+          "type": "object",
+          "description": "A dependency specification",
+          "required": [
+            "name",
+            "constraint"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Name of the dependency service",
+              "minLength": 1,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "examples": [
+                "auth-service",
+                "user-service",
+                "database-connector",
+                "cache-service"
+              ]
+            },
+            "constraint": {
+              "type": "string",
+              "description": "Version constraint using semantic versioning with optional wildcards (*). Supports exact versions (1.2.3), patch wildcards (1.2.*), or minor+patch wildcards (1.*.*)",
+              "pattern": "^(?:\\d+\\.\\d+\\.\\d+|\\d+\\.\\d+\\.\\*|\\d+\\.\\*\\.\\*)$",
+              "examples": [
+                "1.2.*",
+                "3.*.*",
+                "2.0.1",
+                "1.0.*",
+                "5.2.*",
+                "1.*.*",
+                "2.0.*"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "minItems": 0
+      }
+    },
+    "additionalProperties": false
+  },
+  "minItems": 0,
+  "examples": [
+    [
+      {
+        "name": "api-gateway",
+        "version": "2.3.5",
+        "dependencies": [
+          {
+            "name": "auth-service",
+            "constraint": "1.2.*"
+          },
+          {
+            "name": "user-service",
+            "constraint": "3.*.*"
+          }
+        ]
+      },
+      {
+        "name": "auth-service",
+        "version": "1.2.8",
+        "dependencies": [
+          {
+            "name": "database-connector",
+            "constraint": "2.0.1"
+          }
+        ]
+      },
+      {
+        "name": "database-connector",
+        "version": "2.0.1",
+        "dependencies": []
+      }
+    ]
+  ]
+}
+
